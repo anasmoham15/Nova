@@ -200,6 +200,11 @@ input,textarea,select{font-family:var(--F)}
 .m-cn:hover{color:var(--t)}
 .m-sv{flex:2;padding:9px;border-radius:var(--rs);background:var(--a);color:#fff;font-size:13px;font-weight:600;font-family:var(--FD);letter-spacing:.03em;transition:background .15s}
 .m-sv:hover{background:#3a7ae8}
+.m-del{flex:1;padding:9px;border-radius:var(--rs);background:rgba(232,97,106,.1);border:1px solid rgba(232,97,106,.3);color:var(--re);font-size:13px;font-weight:600;transition:all .15s}
+.m-del:hover{background:rgba(232,97,106,.18)}
+.av{cursor:pointer}
+.set-note{font-size:11px;color:var(--t3);line-height:1.5;margin:-4px 0 12px}
+.set-note a{color:var(--a);text-decoration:none}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--s3);border:1px solid var(--bs);color:var(--t);padding:10px 20px;border-radius:var(--rs);font-size:13px;z-index:999;white-space:nowrap;animation:pop .3s cubic-bezier(.16,1,.3,1);pointer-events:none}
 @keyframes flashCol{0%{opacity:.7}100%{opacity:1}}
 .ev-new{animation:flashCol .8s ease}
@@ -237,7 +242,7 @@ input,textarea,select{font-family:var(--F)}
     </div>
     <div class="tright">
       <div class="tclock" id="clk">--:--:--</div>
-      <div class="av" id="av">?</div>
+      <div class="av" id="av" onclick="openSettings()" title="Settings">?</div>
     </div>
   </div>
   <div class="sb">
@@ -263,6 +268,10 @@ input,textarea,select{font-family:var(--F)}
     <button class="sb-b" onclick="quickAsk('What could I optimise in my schedule?')">
       <svg class="sb-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-.18-5.66"/></svg>
       Ask NOVA
+    </button>
+    <button class="sb-b" onclick="openSettings()">
+      <svg class="sb-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Settings
     </button>
     <div class="sb-foot">
       <div class="uc">
@@ -337,7 +346,7 @@ input,textarea,select{font-family:var(--F)}
 <!-- MODAL -->
 <div class="overlay off" id="modal" onclick="if(event.target===this)closeM()">
   <div class="modal" onclick="event.stopPropagation()">
-    <div class="m-t">Add Event</div>
+    <div class="m-t" id="m-t">Add Event</div>
     <div class="mf"><label>Title</label><input type="text" id="ev-ti" placeholder="e.g. Morning run"/></div>
     <div class="mf"><label>Type</label>
       <div class="tg">
@@ -368,15 +377,43 @@ input,textarea,select{font-family:var(--F)}
       </div>
     </div>
     <div class="m-acts">
+      <button class="m-del off" id="m-del" onclick="deleteEvent()">Delete</button>
       <button class="m-cn" onclick="closeM()">Cancel</button>
-      <button class="m-sv" onclick="saveEv()">Add to Calendar</button>
+      <button class="m-sv" id="m-sv" onclick="saveEv()">Add to Calendar</button>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div class="overlay off" id="settings" onclick="if(event.target===this)closeSettings()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="m-t">Settings</div>
+    <div class="mf"><label>Name</label><input type="text" id="set-name"/></div>
+    <div class="mrow">
+      <div class="mf"><label>Muslim</label>
+        <select id="set-muslim"><option value="yes">Yes</option><option value="no">No</option></select>
+      </div>
+      <div class="mf"><label>Wake</label><input type="time" id="set-wake"/></div>
+      <div class="mf"><label>Sleep</label><input type="time" id="set-sleep"/></div>
+    </div>
+    <div class="mf" id="set-prayer-wrap"><label>Prayer times (Fajr · Dhuhr · Asr · Maghrib · Isha)</label>
+      <div class="mrow">
+        <input type="time" id="set-fajr"/><input type="time" id="set-dhuhr"/><input type="time" id="set-asr"/><input type="time" id="set-maghrib"/><input type="time" id="set-isha"/>
+      </div>
+    </div>
+    <div class="mf"><label>Anthropic API key (optional — enables live AI)</label><input type="password" id="set-apikey" placeholder="sk-ant-… (leave blank for offline)"/></div>
+    <div class="set-note">Offline mode works without a key. With a key, NOVA chats using Anthropic's API directly from your browser — the key is stored only in this browser's localStorage.</div>
+    <div class="m-acts">
+      <button class="m-del" onclick="resetData()">Reset</button>
+      <button class="m-cn" onclick="closeSettings()">Cancel</button>
+      <button class="m-sv" onclick="saveSettings()">Save</button>
     </div>
   </div>
 </div>
 
 <script>
 // ══ STATE ══
-const S={user:{},events:[],workout:[],goals:[],wkStart:wkStart(new Date()),mod:'general',hist:[],evType:'gym',recur:'once',prayerTimes:null,evId:0};
+const S={user:{},events:[],workout:[],goals:[],wkStart:wkStart(new Date()),mod:'general',hist:[],evType:'gym',recur:'once',prayerTimes:null,evId:0,editId:null,apiKey:''};
 const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const DAYS3=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -397,69 +434,92 @@ function dateCtx(){
   return ctx;
 }
 
-// ══ ONBOARDING ══
-const SYS_OB=`You are NOVA, a personal AI assistant helping a new user set up their personalised schedule.
-Have a natural conversation to learn:
-1. Their name
-2. Are they Muslim? (affects prayer times and sleep recommendations)
-3. What does their typical day look like — ask openly. They could be a student, freelancer, unemployed, self-employed, stay-at-home, anything. Don't assume.
-4. When they wake up and go to sleep (if not already clear)
-5. Do they exercise or go to the gym? If yes: when and how many days a week
-6. What are their main goals right now?
+// ══ ONBOARDING (offline, scripted) ══
+const OB_Q=[
+  {k:'name',q:"Hey — I'm NOVA, your personal assistant. What should I call you?"},
+  {k:'muslim',q:"Good to meet you, {name}. Are you Muslim? (yes / no) — this lets me add your prayer times."},
+  {k:'wake',q:"What time do you usually wake up? (e.g. 7am or 07:00)"},
+  {k:'sleep',q:"And what time do you head to bed? (e.g. 11pm or 23:00)"},
+  {k:'train',q:"Do you train or go to the gym? If so, which days and roughly what time? (e.g. \"Mon Wed Fri 6pm\", or just \"no\")"},
+  {k:'goals',q:"Last thing — what are your main goals right now? List a few, separated by commas."}
+];
+let obStep=0,obDone=false;const obData={};
 
-Be warm but direct. Ask 1-2 things at a time. Don't list questions as bullets.
-
-Once you have enough to build a realistic schedule, end your message with a <SETUP_COMPLETE> block.
-
-<SETUP_COMPLETE>
-{
-  "name": "...",
-  "isMuslim": true/false,
-  "wake": "HH:MM",
-  "sleep": "HH:MM",
-  "events": [
-    { "title": "...", "type": "gym|work|prayer|sleep|meal|custom|free", "day": "Monday|...|weekdays|daily", "start": "HH:MM", "end": "HH:MM", "recur": "weekly|daily|weekdays" }
-  ],
-  "workout": [
-    { "day": "Mon", "name": "...", "exercises": ["..."], "color": "#4c8bf5", "rest": false }
-  ],
-  "goals": ["...", "..."]
-}
-</SETUP_COMPLETE>
-
-Rules: Only add events they mentioned. If Muslim add all 5 prayers daily (Fajr 03:47, Dhuhr 13:04, Asr 17:37, Maghrib 21:15, Isha 22:50, 20min each). Only add workout array if they train. Goals: 3-5 based on conversation. Don't invent things.`;
-
-let obHist=[],obDone=false;
-
-async function startOnboarding(){
+function startOnboarding(){obStep=0;obDone=false;askOb();}
+function askOb(){
+  const s=OB_Q[obStep];
   addTyping('ob-feed','obtyp');
-  try{
-    const r=await callAPI(SYS_OB,[{role:'user',content:'hi'}],300);
-    removeTyping('obtyp');
-    obHist=[{role:'user',content:'hi'},{role:'assistant',content:r}];
-    addBbl(r,'them');
-  }catch(e){removeTyping('obtyp');addBbl('Hey — what\'s your name?','them');}
+  setTimeout(()=>{removeTyping('obtyp');addBbl(s.q.replace('{name}',obData.name||''),'them');},450);
 }
-
-async function obSend(){
+function obSend(){
   const inp=document.getElementById('ob-in');
-  const v=inp.value.trim();if(!v||obDone)return;
+  const v=inp.value.trim();if(!v||obDone||obStep>=OB_Q.length)return;
   inp.value='';
   addBbl(v,'me');
-  obHist.push({role:'user',content:v});
+  const k=OB_Q[obStep].k;
+  if(k==='name'){
+    let nm=v.replace(/^\s*(hi|hey|hello|yo)[,!.\s]+/i,'')
+            .replace(/\b(i'?m|i am|my name'?s?|my name is|name'?s|it'?s|this is|call me|they call me|im)\b/gi,'')
+            .trim();
+    nm=(nm.split(/\s+/)[0]||'').replace(/[^A-Za-z'’-]/g,'');
+    obData.name=nm?nm.charAt(0).toUpperCase()+nm.slice(1):v.trim();
+  }
+  else if(k==='muslim'){obData.isMuslim=/^\s*(y|yes|yeah|yep|yup|true|muslim|i am)/i.test(v);}
+  else if(k==='wake'){obData.wake=parseTime(v)||'07:00';}
+  else if(k==='sleep'){obData.sleep=parseTime(v)||'23:00';}
+  else if(k==='train'){obData.train=parseTrain(v);}
+  else if(k==='goals'){obData.goals=v.split(/[,;\n]/).map(x=>x.trim()).filter(Boolean).slice(0,6);}
+  obStep++;
+  if(obStep<OB_Q.length)askOb();else finishOb();
+}
+function finishOb(){
+  obDone=true;
   addTyping('ob-feed','obtyp');
-  try{
-    const r=await callAPI(SYS_OB,obHist,1200);
+  setTimeout(()=>{
     removeTyping('obtyp');
-    obHist.push({role:'assistant',content:r});
-    if(r.includes('<SETUP_COMPLETE>')){
-      const vis=r.replace(/<SETUP_COMPLETE>[\s\S]*?<\/SETUP_COMPLETE>/,'').trim();
-      if(vis)addBbl(vis,'them');
-      const m=r.match(/<SETUP_COMPLETE>([\s\S]*?)<\/SETUP_COMPLETE>/);
-      if(m){try{const p=JSON.parse(m[1].trim());obDone=true;addBbl(`Perfect — building your schedule now, ${p.name}…`,'them');setTimeout(()=>launch(p),900);}
-      catch(e){addBbl(r.replace(/<SETUP_COMPLETE>[\s\S]*?<\/SETUP_COMPLETE>/,'').trim(),'them');}}
-    }else{addBbl(r,'them');}
-  }catch(e){removeTyping('obtyp');addBbl('Something went wrong — please try again.','them');}
+    addBbl(`Perfect — building your schedule now, ${obData.name||'friend'}…`,'them');
+    const p=buildProfile(obData);
+    setTimeout(()=>launch(p),900);
+  },500);
+}
+function parseTrain(v){
+  if(/^\s*(no|nope|n|none|nah|don'?t)/i.test(v))return{days:[],time:null};
+  const days=parseDays(v);
+  const time=parseTime(v)||'18:00';
+  return{days:days.length?days:['Monday','Wednesday','Friday'],time};
+}
+function buildProfile(d){
+  const events=[];
+  const wake=d.wake||'07:00',sleep=d.sleep||'23:00';
+  events.push({title:'Sleep',type:'sleep',day:'daily',start:sleep,end:wake,recur:'daily'});
+  events.push({title:'Breakfast',type:'meal',day:'daily',start:addM(wake,30),end:addM(wake,60),recur:'daily'});
+  events.push({title:'Lunch',type:'meal',day:'daily',start:'13:00',end:'13:45',recur:'daily'});
+  events.push({title:'Dinner',type:'meal',day:'daily',start:'19:00',end:'19:45',recur:'daily'});
+  let workout=[];
+  if(d.train&&d.train.days&&d.train.days.length){
+    const split=['Push','Pull','Legs','Upper Body','Lower Body','Full Body'];
+    d.train.days.forEach(day=>events.push({title:'Gym',type:'gym',day,start:d.train.time,end:addM(d.train.time,90),recur:'weekly'}));
+    workout=d.train.days.map((day,i)=>{const nm=split[i%split.length];return{day:DAYS3[DAYS.indexOf(day)],name:nm,exercises:defaultExercises(nm),color:'#4c8bf5',rest:false};});
+  }
+  if(d.isMuslim){
+    const P={Fajr:'03:47',Dhuhr:'13:04',Asr:'17:37',Maghrib:'21:15',Isha:'22:50'};
+    Object.keys(P).forEach(n=>events.push({title:n,type:'prayer',day:'daily',start:P[n],end:addM(P[n],20),recur:'daily'}));
+  }
+  return{
+    name:d.name||'Friend',isMuslim:!!d.isMuslim,wake,sleep,events,workout,
+    goals:(d.goals&&d.goals.length)?d.goals:['Stay consistent','Sleep on schedule','Make steady progress']
+  };
+}
+function defaultExercises(name){
+  const map={
+    'Push':['Bench Press','Overhead Press','Incline DB Press','Triceps Pushdown'],
+    'Pull':['Deadlift','Pull-ups','Barbell Row','Bicep Curls'],
+    'Legs':['Squat','Romanian Deadlift','Leg Press','Calf Raises'],
+    'Upper Body':['Bench Press','Row','Overhead Press','Pull-ups'],
+    'Lower Body':['Squat','Lunges','Leg Curl','Calf Raises'],
+    'Full Body':['Squat','Bench Press','Row','Plank']
+  };
+  return map[name]||['Warm-up','Main lifts','Accessories','Cool-down'];
 }
 
 function addBbl(text,who){
@@ -478,7 +538,7 @@ function addTyping(feedId,id){
 function removeTyping(id){document.getElementById(id)?.remove();}
 document.getElementById('ob-snd').onclick=obSend;
 document.getElementById('ob-in').onkeypress=e=>{if(e.key==='Enter')obSend();};
-startOnboarding();
+if(!loadState())startOnboarding();
 
 // ══ LAUNCH ══
 function launch(p){
@@ -492,13 +552,14 @@ function launch(p){
   });
   S.evId=id;
   if(p.isMuslim)S.prayerTimes={fajr:'03:47',sunrise:'05:03',dhuhr:'13:04',asr:'17:37',maghrib:'21:15',isha:'22:50'};
+  saveState();
   const ob=document.getElementById('ob');
   ob.style.transition='opacity .4s';ob.style.opacity='0';
-  setTimeout(()=>{ob.classList.add('off');document.getElementById('app').classList.remove('off');initApp();},400);
+  setTimeout(()=>{ob.classList.add('off');document.getElementById('app').classList.remove('off');initApp(true);},400);
 }
 
 // ══ APP ══
-function initApp(){
+function initApp(firstRun){
   document.getElementById('av').textContent=(S.user.name||'?')[0].toUpperCase();
   document.getElementById('uc-n').textContent=S.user.name||'User';
   document.getElementById('uc-s').textContent=S.user.isMuslim?'Muslim · London':'London';
@@ -509,8 +570,12 @@ function initApp(){
     const pt=S.prayerTimes;
     ['fajr','sunrise','dhuhr','asr','maghrib','isha'].forEach(k=>{document.getElementById('pt-'+k).textContent=pt[k]||'—';});
     hlPrayer();
+  }else{document.getElementById('pb').classList.add('off');}
+  if(firstRun){
+    aiMsg(`Welcome, ${S.user.name}. Your schedule is live.\n\nI'm running in **offline mode**, but I can still manage your calendar — try "gym tomorrow at 6pm" or "dentist Thursday 3pm for 30 min". Add an Anthropic API key in Settings to unlock full conversational AI.`);
+  }else{
+    aiMsg(`Welcome back, ${S.user.name}. ${S.apiKey?'Live AI enabled.':'Running in offline mode — I can still manage your calendar. Try "gym tomorrow 6pm".'}`);
   }
-  aiMsg(`Welcome, ${S.user.name}. Your schedule is live.\n\nTell me anything — "I have a dentist at 3pm Thursday", "add a gym session Tuesday morning" — and I'll update your calendar instantly.`);
   renderChips();
 }
 function hlPrayer(){
@@ -554,14 +619,20 @@ function renderCal(){
       if(ev.recur==='weekdays')return ci<5;
       return ev.day===day;
     }).forEach(ev=>{
-      const sm=toMins(ev.start),em=toMins(ev.end),dur=Math.max(em-sm,15);
-      const el=document.createElement('div');
-      el.className=`ev t-${ev.type}${ev._new?' ev-new':''}`;
-      el.style.top=`${(sm/60)*50}px`;
-      el.style.height=`${Math.max((dur/60)*50,22)}px`;
-      el.innerHTML=`<div class="ev-t">${ev.title}</div>${dur>20?`<div class="ev-s">${ev.start}–${ev.end}</div>`:''}`;
+      const sm=toMins(ev.start),em=toMins(ev.end);
+      // overnight events (end <= start) render as two segments: start→midnight and midnight→end
+      const segs=em<=sm?[[sm,1440],[0,em]]:[[sm,em]];
+      segs.forEach(([a,b])=>{
+        const dur=Math.max(b-a,15);
+        const el=document.createElement('div');
+        el.className=`ev t-${ev.type}${ev._new?' ev-new':''}`;
+        el.style.top=`${(a/60)*50}px`;
+        el.style.height=`${Math.max((dur/60)*50,22)}px`;
+        el.innerHTML=`<div class="ev-t">${ev.title}</div>${dur>20?`<div class="ev-s">${ev.start}–${ev.end}</div>`:''}`;
+        el.onclick=()=>openEdit(ev.id);
+        col.appendChild(el);
+      });
       if(ev._new)ev._new=false;
-      col.appendChild(el);
     });
     if(colDate.getTime()===td.getTime()){
       const now=new Date(),nm=now.getHours()*60+now.getMinutes();
@@ -589,7 +660,7 @@ function renderGoals(){
   document.getElementById('sg').innerHTML=`<div class="sc"><div class="sc-l">Goals Active</div><div class="sc-v" style="color:var(--a)">${S.goals.length}</div><div class="sc-s">${done} done this week</div><div class="prog"><div class="pf" style="background:var(--a);width:${S.goals.length?done/S.goals.length*100:0}%"></div></div></div><div class="sc"><div class="sc-l">Sleep Window</div><div class="sc-v" style="color:var(--pu);font-size:17px">${S.user.wake||'—'} – ${S.user.sleep||'—'}</div><div class="sc-s">Daily target</div></div><div class="sc"><div class="sc-l">Events Scheduled</div><div class="sc-v" style="color:var(--g)">${S.events.length}</div><div class="sc-s">This week</div></div>`;
   document.getElementById('gl').innerHTML=S.goals.map((g,i)=>`<div class="gr"><div class="gc${g.done?' dn':''}" onclick="togG(${i})">${g.done?`<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>`:''}</div><div class="gt${g.done?' dn':''}">${g.text}</div></div>`).join('');
 }
-function togG(i){S.goals[i].done=!S.goals[i].done;renderGoals();}
+function togG(i){S.goals[i].done=!S.goals[i].done;renderGoals();saveState();}
 
 // ══ VIEWS ══
 function sw(n){
@@ -603,7 +674,35 @@ function sw(n){
 }
 
 // ══ MODAL ══
-function openM(){document.getElementById('modal').classList.remove('off');}
+function setType(t){document.querySelectorAll('.to').forEach(e=>e.classList.toggle('sl',e.classList.contains(t)));S.evType=t;}
+function setRecur(r){const map={once:0,daily:1,weekly:2,weekdays:3};const ros=document.querySelectorAll('.ro');ros.forEach(e=>e.classList.remove('on'));ros[map[r]??0]?.classList.add('on');S.recur=r;}
+function openM(){
+  S.editId=null;
+  document.getElementById('m-t').textContent='Add Event';
+  document.getElementById('m-sv').textContent='Add to Calendar';
+  document.getElementById('m-del').classList.add('off');
+  document.getElementById('ev-ti').value='';
+  document.getElementById('ev-dy').value=DOW[new Date().getDay()];
+  document.getElementById('ev-du').value=60;
+  document.getElementById('ev-st').value='08:00';
+  document.getElementById('ev-en').value='09:00';
+  setType('gym');setRecur('once');
+  document.getElementById('modal').classList.remove('off');
+}
+function openEdit(id){
+  const ev=S.events.find(e=>e.id===id);if(!ev)return;
+  S.editId=id;
+  document.getElementById('m-t').textContent='Edit Event';
+  document.getElementById('m-sv').textContent='Save Changes';
+  document.getElementById('m-del').classList.remove('off');
+  document.getElementById('ev-ti').value=ev.title;
+  document.getElementById('ev-dy').value=ev.day||DOW[new Date().getDay()];
+  document.getElementById('ev-st').value=ev.start;
+  document.getElementById('ev-en').value=ev.end;
+  document.getElementById('ev-du').value=Math.max(toMins(ev.end)-toMins(ev.start),15)||60;
+  setType(ev.type||'custom');setRecur(ev.recur||'weekly');
+  document.getElementById('modal').classList.remove('off');
+}
 function closeM(){document.getElementById('modal').classList.add('off');}
 function selT(t,el){document.querySelectorAll('.to').forEach(e=>e.classList.remove('sl'));el.classList.add('sl');S.evType=t;}
 function selR(r,el){document.querySelectorAll('.ro').forEach(e=>e.classList.remove('on'));el.classList.add('on');S.recur=r;}
@@ -614,9 +713,29 @@ function saveEv(){
   const day=document.getElementById('ev-dy').value;
   const start=document.getElementById('ev-st').value;
   const end=document.getElementById('ev-en').value;
+  if(S.editId!=null){
+    const ev=S.events.find(e=>e.id===S.editId);
+    if(ev){
+      ev.title=title;ev.type=S.evType;ev.day=day;ev.start=start;ev.end=end;
+      if(S.recur!==ev.recur){ev.recur=S.recur;delete ev.date;
+        if(S.recur==='once'){for(let i=0;i<7;i++){const d=addDays(new Date(),i);if(DOW[d.getDay()]===day){ev.date=isoDate(d);break;}}}
+      }
+      ev._new=true;
+    }
+    closeM();renderCal();saveState();
+    aiMsg(`Updated **${title}**.`);
+    return;
+  }
   pushEvent({title,type:S.evType,day,start,end,recur:S.recur});
   closeM();
   aiMsg(`Added **${title}** on ${day} at ${start}.`);
+}
+function deleteEvent(){
+  if(S.editId==null)return;
+  const ev=S.events.find(e=>e.id===S.editId);
+  S.events=S.events.filter(e=>e.id!==S.editId);
+  closeM();renderCal();renderGoals();saveState();
+  toast(`Deleted "${ev?ev.title:'event'}"`);
 }
 function pushEvent(ev){
   if((ev.recur==='once'||!ev.recur)&&ev.day&&!ev.date){
@@ -626,7 +745,7 @@ function pushEvent(ev){
   }
   ev.id=++S.evId;ev._new=true;
   S.events.push(ev);
-  renderCal();
+  renderCal();renderGoals();saveState();
 }
 
 // ══ AI PANEL ══
@@ -682,19 +801,32 @@ async function sendRP(){
   const text=inp.value.trim();if(!text)return;
   inp.value='';inp.style.height='auto';
   usrMsg(text);S.hist.push({role:'user',content:text});showDots();
-  try{
-    const raw=await callAPI(sysPr(),S.hist,1000);
-    remDots();
-    const actionRx=/<NOVA_ACTION>([\s\S]*?)<\/NOVA_ACTION>/g;
-    let match,actioned=false;
-    while((match=actionRx.exec(raw))!==null){
-      try{const act=JSON.parse(match[1].trim());applyAction(act);actioned=true;}catch(e){}
-    }
-    const reply=raw.replace(/<NOVA_ACTION>[\s\S]*?<\/NOVA_ACTION>/g,'').trim();
-    S.hist.push({role:'assistant',content:raw});
-    aiMsg(reply);
-    if(actioned){sw('calendar');}
-  }catch(e){remDots();aiMsg('Something went wrong — please try again.');}
+  // Live AI path (only if an API key is configured)
+  if(S.apiKey){
+    try{
+      const raw=await callAPI(sysPr(),S.hist,1000);
+      remDots();handleAIRaw(raw);return;
+    }catch(e){/* fall through to offline */}
+  }
+  // Offline rule-based path
+  await new Promise(r=>setTimeout(r,420));
+  remDots();
+  const res=offlineReply(S.mod,text);
+  (res.events||[]).forEach(ev=>{pushEvent(ev);toast(`✓ "${ev.title}" added to calendar`);});
+  S.hist.push({role:'assistant',content:res.text});
+  aiMsg(res.text);
+  if((res.events||[]).length){sw('calendar');}
+}
+function handleAIRaw(raw){
+  const actionRx=/<NOVA_ACTION>([\s\S]*?)<\/NOVA_ACTION>/g;
+  let match,actioned=false;
+  while((match=actionRx.exec(raw))!==null){
+    try{const act=JSON.parse(match[1].trim());applyAction(act);actioned=true;}catch(e){}
+  }
+  const reply=raw.replace(/<NOVA_ACTION>[\s\S]*?<\/NOVA_ACTION>/g,'').trim();
+  S.hist.push({role:'assistant',content:raw});
+  aiMsg(reply||'Done.');
+  if(actioned)sw('calendar');
 }
 function applyAction(act){
   if(act.type==='add_event'&&act.event){
@@ -702,6 +834,114 @@ function applyAction(act){
     pushEvent({title:ev.title||'Event',type:ev.type||'custom',day:ev.day||'Monday',start:ev.start||'09:00',end:ev.end||addM(ev.start||'09:00',60),recur:ev.recur||'once'});
     toast(`✓ "${ev.title}" added to calendar`);
   }
+}
+
+// ══ OFFLINE NLP / ASSISTANT ══
+function pad(n){return String(n).padStart(2,'0');}
+function parseTime(str){
+  if(!str)return null;
+  const t=str.toLowerCase();
+  if(/\bnoon\b/.test(t))return'12:00';
+  if(/\bmidnight\b/.test(t))return'00:00';
+  let m=t.match(/\b(\d{1,2}):(\d{2})\s*(am|pm)?\b/);
+  if(m){let h=+m[1];const mn=+m[2],ap=m[3];if(ap==='pm'&&h<12)h+=12;if(ap==='am'&&h===12)h=0;if(h>23)h=23;return pad(h)+':'+pad(Math.min(mn,59));}
+  m=t.match(/\b(\d{1,2})\s*(am|pm)\b/);
+  if(m){let h=+m[1];const ap=m[2];if(ap==='pm'&&h<12)h+=12;if(ap==='am'&&h===12)h=0;if(h>23)h=23;return pad(h)+':00';}
+  m=t.match(/\bat\s+(\d{1,2})(?![:\d])/);
+  if(m){let h=+m[1];if(h>=0&&h<=23)return pad(h)+':00';}
+  if(/\bmorning\b/.test(t))return'09:00';
+  if(/\bafternoon\b/.test(t))return'14:00';
+  if(/\bevening\b/.test(t))return'18:00';
+  if(/\bnight\b/.test(t))return'20:00';
+  m=t.match(/^\s*(\d{1,2})(?::(\d{2}))?\s*$/);
+  if(m){let h=+m[1];const mn=m[2]?+m[2]:0;if(h<=23)return pad(h)+':'+pad(Math.min(mn,59));}
+  return null;
+}
+function parseDays(str){
+  const t=(str||'').toLowerCase();
+  if(/\bweekdays?\b/.test(t))return DAYS.slice(0,5);
+  if(/\b(everyday|every day|daily|each day)\b/.test(t))return DAYS.slice();
+  const map={monday:0,mon:0,tuesday:1,tues:1,tue:1,wednesday:2,wed:2,thursday:3,thurs:3,thur:3,thu:3,friday:4,fri:4,saturday:5,sat:5,sunday:6,sun:6};
+  const found=new Set();
+  Object.keys(map).forEach(k=>{if(new RegExp('\\b'+k+'\\b').test(t))found.add(map[k]);});
+  return DAYS.filter((d,i)=>found.has(i));
+}
+function parseDuration(str){
+  let m=str.match(/(\d+(?:\.\d+)?)\s*(h|hr|hrs|hour|hours)\b/i);
+  if(m)return Math.round(parseFloat(m[1])*60);
+  m=str.match(/(\d+)\s*(m|min|mins|minute|minutes)\b/i);
+  if(m)return parseInt(m[1]);
+  return null;
+}
+function detectType(t){
+  if(/\b(gym|workout|work out|train|training|lift|run|running|cardio|exercise|jog)\b/.test(t))return'gym';
+  if(/\b(pray|prayer|salah|salat|fajr|dhuhr|zuhr|asr|maghrib|isha|jummah|jumu'?ah)\b/.test(t))return'prayer';
+  if(/\b(sleep|nap|bed|bedtime)\b/.test(t))return'sleep';
+  if(/\b(meal|eat|lunch|dinner|breakfast|brunch|snack)\b/.test(t))return'meal';
+  if(/\b(work|meeting|call|standup|stand-up|interview|study|class|lecture|deadline|appointment|appt|deep work)\b/.test(t))return'work';
+  return'custom';
+}
+function makeTitle(text,type){
+  let s=' '+text.toLowerCase()+' ';
+  ['monday','tuesday','wednesday','thursday','friday','saturday','sunday','mon','tues','tue','wed','thurs','thur','thu','fri','sat','sun'].forEach(d=>{s=s.replace(new RegExp('\\b'+d+'\\b','g'),' ');});
+  s=s.replace(/\b(\d{1,2}):(\d{2})\s*(am|pm)?\b/g,' ').replace(/\b\d{1,2}\s*(am|pm)\b/g,' ').replace(/\bat\s+\d{1,2}\b/g,' ');
+  s=s.replace(/\b(at|on|every|each|this|next|tomorrow|today|tonight|am|pm|for|a|an|the|i|i'?ve|i'?m|have|got|need|want|to|add|schedule|put|book|set|up|please|can|you|me|my|remind|reminder|noon|midnight|morning|afternoon|evening|night|weekdays?|daily|everyday|min|mins|minute|minutes|hour|hours|hr|hrs|of)\b/g,' ');
+  s=s.replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim();
+  if(s.length>1){return s.split(' ').slice(0,5).map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');}
+  return{gym:'Gym',prayer:'Prayer',sleep:'Sleep',meal:'Meal',work:'Work',custom:'Event'}[type]||'Event';
+}
+function parseEvents(text){
+  const t=text.toLowerCase();
+  const time=parseTime(text);
+  if(!time)return[];
+  const days=parseDays(text);
+  const rel=/\btomorrow\b/.test(t)?'tomorrow':/\b(today|tonight)\b/.test(t)?'today':null;
+  let day;
+  if(rel==='tomorrow')day=DOW[addDays(new Date(),1).getDay()];
+  else if(rel==='today')day=DOW[new Date().getDay()];
+  else if(days.length)day=days[0];
+  else day=DOW[new Date().getDay()];
+  const type=detectType(t);
+  const dur=parseDuration(text)||(type==='gym'?90:type==='meal'?45:60);
+  const repeating=/\b(every|each|weekly|recurring|repeat)\b/.test(t)||(days.length>0&&!rel&&/\b(every|each)\b/.test(t));
+  const title=makeTitle(text,type);
+  return[{title,type,day,start:time,end:addM(time,dur),recur:repeating?'weekly':'once'}];
+}
+function offlineReply(mode,text){
+  const events=parseEvents(text);
+  if(events.length){
+    const e=events[0];
+    return{text:`Done — added **${e.title}** on ${e.day} (${e.start}–${e.end})${e.recur==='weekly'?', repeating weekly':''}.`,events};
+  }
+  const t=text.toLowerCase();
+  if(mode==='fitness'){
+    if(/\bprotein\b/.test(t))return{text:`Aim for roughly **1.6–2.2g of protein per kg** of bodyweight daily, spread across 3–4 meals. Lean meats, eggs, dairy, legumes and a whey shake make it easy.`};
+    if(/\b(lose|fat|cut|cutting|leaner)\b/.test(t))return{text:`Fat loss = a sustained **calorie deficit** (~300–500 kcal/day). Keep protein high, lift to preserve muscle, and walk 8–10k steps daily. Aim for ~0.5–1% bodyweight lost per week.`};
+    if(/\b(muscle|gain|bulk|grow|mass|stronger|strength)\b/.test(t))return{text:`To build muscle: slight **calorie surplus**, hit each muscle ~10–20 hard sets/week, and apply **progressive overload** (add reps or weight over time). Sleep 7–9h.`};
+    if(/\b(rest|recover|recovery|sore|doms)\b/.test(t))return{text:`Recovery is where you grow — prioritise **7–9h sleep**, 1–2 rest days/week, enough protein, and deload every 6–8 weeks if fatigue builds up.`};
+    return{text:`I'm offline right now, but here's the core of training: lift 3–5×/week, focus on compound lifts, progressive overload, ~1.6–2.2g/kg protein, and 7–9h sleep. Want me to add a session? Try "gym tomorrow 6pm".`};
+  }
+  if(mode==='islam'){
+    const pt=S.prayerTimes;
+    const times=pt?`\n\nToday's prayer times: Fajr ${pt.fajr}, Dhuhr ${pt.dhuhr}, Asr ${pt.asr}, Maghrib ${pt.maghrib}, Isha ${pt.isha}.`:'';
+    if(/\b(prayer|salah|salat|time)\b/.test(t)&&pt)return{text:`Here are your prayer times.${times}`};
+    return{text:`I'm in offline mode, so I can't give detailed Islamic answers right now — connect an API key in Settings for that. Meanwhile I can remind you of your prayer times and schedule.${times}`};
+  }
+  if(mode==='finance'){
+    if(/\bisa\b/.test(t))return{text:`A **Stocks & Shares ISA** lets you invest up to **£20,000/year** tax-free (2024/25). For most people, a low-cost global index fund inside the ISA is a solid, hands-off choice.`};
+    if(/\b(save|saving|budget)\b/.test(t))return{text:`A simple budget: **50% needs / 30% wants / 20% savings**. Automate the 20% on payday into a separate account so you never see it.`};
+    if(/\b(invest|index|fund|stocks|etf)\b/.test(t))return{text:`Keep it simple: a **low-cost global index fund** (e.g. an all-world tracker) inside an ISA, invested consistently every month. Time in the market beats timing the market.`};
+    if(/\bdebt\b/.test(t))return{text:`Clear high-interest debt first (the **avalanche method** — highest APR first). Always pay more than the minimum, and avoid new debt while clearing it.`};
+    return{text:`Offline mode here, but a solid baseline: build a 3–6 month emergency fund, use your **£20k ISA allowance**, invest in low-cost index funds, and clear high-interest debt first.`};
+  }
+  if(mode==='schedule'){
+    const n=S.events.length;
+    return{text:`You have **${n}** events scheduled this week. Sleep window: ${S.user.wake||'—'}–${S.user.sleep||'—'}. Tell me what to add or move — e.g. "deep work tomorrow 9am for 2 hours" — and I'll update the calendar.`};
+  }
+  // general
+  if(/\b(optimi[sz]e|improve|better|free time|gap)\b/.test(t))return{text:`Quick wins: protect a consistent sleep window, batch similar tasks, and block deep-work in the morning before distractions. Tell me a change like "move gym to 7am" and I'll apply it.`};
+  if(/\b(hi|hey|hello|yo|sup)\b/.test(t.trim().split(' ')[0]||''))return{text:`Hey ${S.user.name||'there'}! I'm running offline but I can manage your calendar. Try "gym tomorrow 6pm" or "meeting Thursday 3pm for 30 min".`};
+  return{text:`I'm in **offline mode** right now, so I'm best at managing your calendar. Try things like:\n• "gym tomorrow at 6pm"\n• "dentist Thursday 3pm for 30 min"\n• "study every Monday 9am"\n\nAdd an Anthropic API key in **Settings** to unlock full conversational AI.`};
 }
 function quickAsk(q){document.getElementById('rp-in').value=q;sendRP();}
 function rpKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendRP();}}
@@ -717,13 +957,91 @@ function toast(msg){const t=document.createElement('div');t.className='toast';t.
 async function callAPI(sys,msgs,maxTok){
   const r=await fetch('https://api.anthropic.com/v1/messages',{
     method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:maxTok,system:sys,messages:msgs})
+    headers:{
+      'Content-Type':'application/json',
+      'x-api-key':S.apiKey,
+      'anthropic-version':'2023-06-01',
+      'anthropic-dangerous-direct-browser-access':'true'
+    },
+    body:JSON.stringify({model:'claude-3-5-sonnet-latest',max_tokens:maxTok,system:sys,messages:msgs})
   });
   const data=await r.json();
   if(data.error)throw new Error(data.error.message);
   return data.content?.find(b=>b.type==='text')?.text||'';
 }
+
+// ══ PERSISTENCE ══
+const STORE_KEY='nova_state_v1';
+function saveState(){
+  try{
+    const data={user:S.user,events:S.events.map(({_new,...e})=>e),workout:S.workout,goals:S.goals,prayerTimes:S.prayerTimes,evId:S.evId,apiKey:S.apiKey};
+    localStorage.setItem(STORE_KEY,JSON.stringify(data));
+  }catch(e){}
+}
+function loadState(){
+  try{
+    const raw=localStorage.getItem(STORE_KEY);if(!raw)return false;
+    const d=JSON.parse(raw);if(!d||!d.user||!d.user.name)return false;
+    S.user=d.user;S.events=d.events||[];S.workout=d.workout||[];S.goals=d.goals||[];
+    S.prayerTimes=d.prayerTimes||null;S.evId=d.evId||S.events.reduce((m,e)=>Math.max(m,e.id||0),0);S.apiKey=d.apiKey||'';
+    document.getElementById('ob').classList.add('off');
+    document.getElementById('app').classList.remove('off');
+    initApp(false);
+    return true;
+  }catch(e){return false;}
+}
+
+// ══ SETTINGS ══
+function openSettings(){
+  document.getElementById('set-name').value=S.user.name||'';
+  document.getElementById('set-muslim').value=S.user.isMuslim?'yes':'no';
+  document.getElementById('set-wake').value=S.user.wake||'07:00';
+  document.getElementById('set-sleep').value=S.user.sleep||'23:00';
+  document.getElementById('set-apikey').value=S.apiKey||'';
+  const pt=S.prayerTimes||{};
+  document.getElementById('set-fajr').value=pt.fajr||'03:47';
+  document.getElementById('set-dhuhr').value=pt.dhuhr||'13:04';
+  document.getElementById('set-asr').value=pt.asr||'17:37';
+  document.getElementById('set-maghrib').value=pt.maghrib||'21:15';
+  document.getElementById('set-isha').value=pt.isha||'22:50';
+  togglePrayerFields();
+  document.getElementById('settings').classList.remove('off');
+}
+function togglePrayerFields(){
+  document.getElementById('set-prayer-wrap').style.display=document.getElementById('set-muslim').value==='yes'?'':'none';
+}
+function closeSettings(){document.getElementById('settings').classList.add('off');}
+function saveSettings(){
+  S.user.name=document.getElementById('set-name').value.trim()||S.user.name||'User';
+  S.user.isMuslim=document.getElementById('set-muslim').value==='yes';
+  S.user.wake=document.getElementById('set-wake').value||S.user.wake;
+  S.user.sleep=document.getElementById('set-sleep').value||S.user.sleep;
+  S.apiKey=document.getElementById('set-apikey').value.trim();
+  if(S.user.isMuslim){
+    S.prayerTimes={
+      fajr:document.getElementById('set-fajr').value,sunrise:(S.prayerTimes&&S.prayerTimes.sunrise)||'05:03',
+      dhuhr:document.getElementById('set-dhuhr').value,asr:document.getElementById('set-asr').value,
+      maghrib:document.getElementById('set-maghrib').value,isha:document.getElementById('set-isha').value
+    };
+  }else{S.prayerTimes=null;}
+  document.getElementById('av').textContent=(S.user.name||'?')[0].toUpperCase();
+  document.getElementById('uc-n').textContent=S.user.name;
+  document.getElementById('uc-s').textContent=S.user.isMuslim?'Muslim · London':'London';
+  if(S.prayerTimes){
+    document.getElementById('pb').classList.remove('off');
+    ['fajr','sunrise','dhuhr','asr','maghrib','isha'].forEach(k=>{document.getElementById('pt-'+k).textContent=S.prayerTimes[k]||'—';});
+    hlPrayer();
+  }else{document.getElementById('pb').classList.add('off');}
+  renderGoals();renderChips();saveState();
+  closeSettings();
+  toast('Settings saved');
+}
+function resetData(){
+  if(!confirm('Reset NOVA? This clears your profile, schedule and goals on this device.'))return;
+  try{localStorage.removeItem(STORE_KEY);}catch(e){}
+  location.reload();
+}
+document.getElementById('set-muslim').addEventListener('change',togglePrayerFields);
 </script>
 </body>
 </html>
