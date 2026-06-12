@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOVA</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07090c;--s1:#0c1118;--s2:#111820;--s3:#16202b;
+  --b:rgba(255,255,255,.055);--bs:rgba(255,255,255,.1);
+  --t:#dde6f0;--t2:#6e8499;--t3:#314455;
+  --a:#4c8bf5;--ag:rgba(76,139,245,.12);--ab:rgba(76,139,245,.22);
+  --g:#1fcc8a;--gg:rgba(31,204,138,.1);
+  --gold:#e8a94a;--goldg:rgba(232,169,74,.1);
+  --pu:#9d7bf7;--re:#e8616a;
+  --r:10px;--rs:7px;
+  --F:'DM Sans',sans-serif;--FD:'Syne',sans-serif;--FM:'JetBrains Mono',monospace
+}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--F);background:var(--bg);color:var(--t);font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button{cursor:pointer;border:none;background:none;font-family:var(--F)}
+input,textarea,select{font-family:var(--F)}
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-thumb{background:var(--s3);border-radius:3px}
+.off{display:none!important}
+
+/* ══ ONBOARDING ══ */
+#ob{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);z-index:100}
+.ob-wrap{width:100%;max-width:600px;height:100vh;display:flex;flex-direction:column;padding:0 24px}
+.ob-top{padding:30px 0 22px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;border-bottom:1px solid var(--b)}
+.logo{font-family:var(--FD);font-size:15px;font-weight:800;letter-spacing:.14em}.logo em{color:var(--a);font-style:normal}
+.ob-feed{flex:1;overflow-y:auto;padding:24px 0 12px;display:flex;flex-direction:column;gap:4px}
+.ob-feed::-webkit-scrollbar{width:0}
+.bbl{display:flex;flex-direction:column;gap:3px;animation:pop .35s cubic-bezier(.16,1,.3,1) both}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.bbl.them{align-items:flex-start}.bbl.me{align-items:flex-end}
+.bbl-lbl{font-family:var(--FM);font-size:9px;letter-spacing:.08em;text-transform:uppercase;padding:0 4px;color:var(--t3)}
+.bbl.them .bbl-lbl{color:var(--a)}
+.bbl-body{padding:11px 16px;font-size:14px;line-height:1.7;max-width:90%;border-radius:var(--r)}
+.bbl.them .bbl-body{background:var(--s1);border:1px solid var(--b);color:var(--t);border-bottom-left-radius:3px}
+.bbl.me .bbl-body{background:var(--ag);border:1px solid var(--ab);color:var(--t);border-bottom-right-radius:3px}
+.dots{display:flex;gap:5px;padding:3px 0}
+.dots span{width:5px;height:5px;border-radius:50%;background:var(--t3);animation:dp 1.3s infinite}
+.dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
+@keyframes dp{0%,80%,100%{transform:scale(.6);opacity:.3}40%{transform:scale(1);opacity:1}}
+.ob-foot{padding:10px 0 26px;border-top:1px solid var(--b);flex-shrink:0}
+.ob-row{display:flex;gap:8px;margin-top:10px}
+.ob-in{flex:1;background:var(--s1);border:1px solid var(--bs);border-radius:var(--rs);padding:11px 15px;color:var(--t);font-size:14px;outline:none;transition:border-color .2s}
+.ob-in:focus{border-color:var(--a)}
+.ob-in::placeholder{color:var(--t3)}
+.ob-snd{width:42px;height:42px;border-radius:var(--rs);background:var(--a);color:#fff;font-size:15px;display:flex;align-items:center;justify-content:center;transition:background .15s;flex-shrink:0}
+.ob-snd:hover{background:#3a7ae8}
+
+/* ══ APP SHELL ══ */
+#app{height:100vh;display:grid;grid-template-columns:210px 1fr 310px;grid-template-rows:52px 1fr}
+.topbar{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:var(--s1);border-bottom:1px solid var(--b);z-index:10}
+.app-logo{font-family:var(--FD);font-size:14px;font-weight:800;letter-spacing:.14em}.app-logo em{color:var(--a);font-style:normal}
+.tnav{display:flex;gap:2px}
+.tnb{padding:6px 14px;border-radius:var(--rs);color:var(--t2);font-size:13px;font-weight:500;transition:all .15s}
+.tnb:hover{color:var(--t);background:var(--s2)}.tnb.on{color:var(--t);background:var(--s3)}
+.tright{display:flex;align-items:center;gap:14px}
+.tclock{font-family:var(--FM);font-size:11px;color:var(--t3);letter-spacing:.04em}
+.av{width:30px;height:30px;border-radius:50%;background:var(--ag);border:1px solid var(--ab);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--a);font-family:var(--FD)}
+.sb{background:var(--s1);border-right:1px solid var(--b);padding:12px 8px;display:flex;flex-direction:column;gap:1px;overflow-y:auto}
+.sb-lbl{font-family:var(--FM);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--t3);padding:10px 10px 5px}
+.sb-lbl:first-child{padding-top:2px}
+.sb-b{width:100%;text-align:left;padding:7px 10px;border-radius:var(--rs);color:var(--t2);font-size:13px;display:flex;align-items:center;gap:9px;transition:all .15s;position:relative}
+.sb-b:hover{background:var(--s2);color:var(--t)}.sb-b.on{background:var(--s3);color:var(--t)}
+.sb-b.on::before{content:'';position:absolute;left:0;top:25%;bottom:25%;width:2px;border-radius:1px;background:var(--a)}
+.sb-ic{opacity:.45;flex-shrink:0;width:14px;height:14px}.sb-b:hover .sb-ic,.sb-b.on .sb-ic{opacity:1}
+.sb-tag{margin-left:auto;font-family:var(--FM);font-size:9px;background:var(--ag);color:var(--a);border:1px solid var(--ab);padding:1px 7px;border-radius:100px}
+.sb-foot{margin-top:auto;padding-top:12px;border-top:1px solid var(--b)}
+.uc{padding:10px;border-radius:var(--rs);background:var(--s2);border:1px solid var(--b)}
+.uc-n{font-size:13px;font-weight:600}.uc-s{font-size:11px;color:var(--t3);font-family:var(--FM);margin-top:1px}
+.main{overflow:hidden;display:flex;flex-direction:column}
+.view{display:none;flex-direction:column;height:100%;overflow:hidden}
+.view.on{display:flex}
+.vh{padding:18px 20px 0;display:flex;align-items:flex-start;justify-content:space-between;flex-shrink:0}
+.vh-t{font-family:var(--FD);font-size:18px;font-weight:700}
+.vh-s{font-size:11px;color:var(--t3);margin-top:2px}
+.btn-g{padding:7px 13px;border-radius:var(--rs);border:1px solid var(--bs);color:var(--t2);font-size:12px;font-weight:500;transition:all .15s}
+.btn-g:hover{color:var(--t);background:var(--s2)}
+.btn-p{padding:7px 15px;border-radius:var(--rs);background:var(--a);color:#fff;font-size:12px;font-weight:600;font-family:var(--FD);letter-spacing:.03em;transition:background .15s}
+.btn-p:hover{background:#3a7ae8}
+.pb{margin:12px 20px 0;background:var(--s1);border:1px solid var(--b);border-radius:var(--r);display:grid;grid-template-columns:repeat(6,1fr);flex-shrink:0}
+.pc{text-align:center;padding:9px 4px;border-right:1px solid var(--b)}.pc:last-child{border-right:none}
+.pc.nx{background:var(--goldg)}
+.pc-n{font-family:var(--FM);font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);margin-bottom:3px}
+.pc-t{font-family:var(--FD);font-size:13px;font-weight:600;color:var(--t2)}
+.pc.nx .pc-n{color:var(--gold)}.pc.nx .pc-t{color:var(--gold)}
+.cal-nav{display:flex;align-items:center;gap:10px;padding:12px 20px 8px;flex-shrink:0}
+.cn-btn{width:27px;height:27px;border-radius:var(--rs);background:var(--s1);border:1px solid var(--b);color:var(--t2);display:flex;align-items:center;justify-content:center;transition:all .15s}
+.cn-btn:hover{color:var(--t);border-color:var(--bs)}
+.cal-mo{font-family:var(--FD);font-size:14px;font-weight:600}
+.cal-td{margin-left:auto;padding:4px 11px;border-radius:var(--rs);border:1px solid var(--b);color:var(--t2);font-size:11px;transition:all .15s}
+.cal-td:hover{color:var(--t);border-color:var(--bs)}
+.wk-cal{flex:1;display:flex;flex-direction:column;overflow:hidden;padding:0 20px 14px;min-height:0}
+.wk-head{display:grid;grid-template-columns:46px repeat(7,1fr);flex-shrink:0}
+.wdh{padding:7px 5px;text-align:center}
+.wdh-n{font-family:var(--FM);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)}
+.wdh-d{font-family:var(--FD);font-size:17px;font-weight:700;color:var(--t2);margin-top:1px}
+.wdh.td .wdh-n{color:var(--a)}
+.wdh.td .wdh-d{color:#fff;background:var(--a);width:27px;height:27px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:1px auto 0;font-size:12px}
+.wk-body{flex:1;overflow-y:auto;min-height:0}
+.wk-grid{display:grid;grid-template-columns:46px repeat(7,1fr)}
+.tc{display:flex;flex-direction:column;width:46px}
+.tl{height:50px;display:flex;align-items:flex-start;justify-content:flex-end;padding-right:8px;font-family:var(--FM);font-size:9px;color:var(--t3);transform:translateY(-5px);flex-shrink:0}
+.dc{border-left:1px solid var(--b);position:relative}
+.hs{height:50px;border-bottom:1px solid var(--b)}.hs:last-child{border-bottom:none}
+.ev{position:absolute;left:2px;right:2px;border-radius:5px;padding:4px 7px;font-size:11px;font-weight:500;line-height:1.25;cursor:pointer;overflow:hidden;z-index:2;transition:opacity .15s}
+.ev:hover{opacity:.82}
+.ev-t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev-s{font-family:var(--FM);font-size:9px;opacity:.65;margin-top:1px}
+.t-prayer{background:rgba(232,169,74,.13);border-left:2px solid var(--gold);color:var(--gold)}
+.t-gym{background:rgba(76,139,245,.14);border-left:2px solid var(--a);color:var(--a)}
+.t-sleep{background:rgba(157,123,247,.13);border-left:2px solid var(--pu);color:var(--pu)}
+.t-work{background:rgba(31,204,138,.11);border-left:2px solid var(--g);color:var(--g)}
+.t-meal{background:rgba(232,97,106,.11);border-left:2px solid var(--re);color:var(--re)}
+.t-custom{background:rgba(255,255,255,.04);border-left:2px solid rgba(255,255,255,.18);color:var(--t2)}
+.t-free{background:rgba(76,139,245,.05);border-left:2px solid rgba(76,139,245,.18);color:var(--t3)}
+.now-ln{position:absolute;left:0;right:0;height:1px;background:var(--re);z-index:5;pointer-events:none}
+.now-ln::before{content:'';position:absolute;left:-3px;top:-3px;width:7px;height:7px;border-radius:50%;background:var(--re)}
+.wo-scroll{flex:1;overflow-y:auto;padding:14px 20px}
+.wo-card{background:var(--s1);border:1px solid var(--b);border-radius:var(--r);padding:13px 16px;display:flex;gap:13px;align-items:flex-start;margin-bottom:9px}
+.wo-day{font-family:var(--FM);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);min-width:26px;padding-top:2px}
+.wo-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.wo-nm{font-size:13px;font-weight:600;margin-bottom:5px}
+.wo-exs{display:flex;flex-wrap:wrap;gap:4px}
+.ex{padding:2px 9px;border-radius:100px;font-size:11px;background:var(--s2);border:1px solid var(--b);color:var(--t2)}
+.ex.r{color:var(--t3);border-color:transparent}
+.wo-ed{margin-left:auto;padding:4px 10px;border-radius:var(--rs);border:1px solid var(--b);color:var(--t3);font-size:11px;transition:all .15s;flex-shrink:0}
+.wo-ed:hover{color:var(--t2);border-color:var(--bs)}
+.goals-scroll{flex:1;overflow-y:auto;padding:14px 20px}
+.sg{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-bottom:13px}
+.sc{background:var(--s1);border:1px solid var(--b);border-radius:var(--r);padding:15px 17px}
+.sc-l{font-family:var(--FM);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);margin-bottom:8px}
+.sc-v{font-family:var(--FD);font-size:25px;font-weight:700;line-height:1}
+.sc-s{font-size:11px;color:var(--t3);margin-top:5px}
+.prog{height:2px;background:var(--s3);border-radius:1px;margin-top:10px;overflow:hidden}
+.pf{height:100%;border-radius:1px}
+.gs-wrap{background:var(--s1);border:1px solid var(--b);border-radius:var(--r);padding:15px 17px}
+.gs-l{font-family:var(--FM);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);margin-bottom:11px}
+.gr{display:flex;align-items:center;gap:11px;padding:8px 0;border-bottom:1px solid var(--b)}
+.gr:last-child{border-bottom:none}
+.gc{width:17px;height:17px;border-radius:4px;border:1px solid var(--bs);display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;transition:all .15s}
+.gc.dn{background:var(--g);border-color:var(--g)}
+.gt{font-size:13px}.gt.dn{color:var(--t3);text-decoration:line-through}
+.rp{background:var(--s1);border-left:1px solid var(--b);display:flex;flex-direction:column;overflow:hidden}
+.rp-h{padding:12px 14px 10px;border-bottom:1px solid var(--b);display:flex;align-items:center;gap:9px;flex-shrink:0}
+.rp-dot{width:6px;height:6px;border-radius:50%;background:var(--g);box-shadow:0 0 6px var(--g);flex-shrink:0}
+.rp-nm{font-family:var(--FD);font-size:12px;font-weight:700;letter-spacing:.06em}
+.rp-sub{font-size:10px;color:var(--t3);font-family:var(--FM);margin-top:1px}
+.rp-tabs{display:flex;gap:3px;padding:7px 9px;border-bottom:1px solid var(--b);flex-shrink:0;overflow-x:auto}
+.rp-tabs::-webkit-scrollbar{display:none}
+.rt{padding:4px 11px;border-radius:100px;font-size:11px;font-weight:500;border:1px solid var(--b);color:var(--t3);white-space:nowrap;transition:all .15s}
+.rt:hover{color:var(--t2);border-color:var(--bs)}.rt.on{background:var(--ag);border-color:var(--ab);color:var(--a)}
+.rp-msgs{flex:1;overflow-y:auto;padding:12px 11px;display:flex;flex-direction:column;gap:11px;min-height:0}
+.mr{display:flex;flex-direction:column;gap:3px}.mr.ai{align-items:flex-start}.mr.usr{align-items:flex-end}
+.mr-l{font-family:var(--FM);font-size:9px;letter-spacing:.07em;text-transform:uppercase;padding:0 3px}
+.mr.ai .mr-l{color:var(--a)}.mr.usr .mr-l{color:var(--t3)}
+.mr-b{padding:9px 13px;border-radius:var(--rs);font-size:13px;line-height:1.65;max-width:95%}
+.mr.ai .mr-b{background:var(--s2);border:1px solid var(--b);color:var(--t);border-bottom-left-radius:3px}
+.mr.usr .mr-b{background:var(--ag);border:1px solid var(--ab);color:var(--t);border-bottom-right-radius:3px}
+.mr-b strong{font-weight:600;color:var(--a)}
+.rp-foot{padding:9px;border-top:1px solid var(--b);flex-shrink:0;display:flex;flex-direction:column;gap:7px}
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.chip{padding:3px 11px;border-radius:100px;font-size:11px;background:var(--s2);border:1px solid var(--b);color:var(--t3);cursor:pointer;transition:all .15s;white-space:nowrap}
+.chip:hover{color:var(--t2);border-color:var(--bs)}
+.rp-row{display:flex;gap:7px;align-items:flex-end}
+.rp-in{flex:1;background:var(--s2);border:1px solid var(--bs);border-radius:var(--rs);padding:9px 13px;color:var(--t);font-size:13px;resize:none;line-height:1.5;max-height:110px;min-height:37px;outline:none;transition:border-color .2s}
+.rp-in:focus{border-color:var(--a)}
+.rp-in::placeholder{color:var(--t3)}
+.rp-snd{width:35px;height:35px;border-radius:var(--rs);background:var(--a);color:#fff;display:flex;align-items:center;justify-content:center;transition:background .15s;flex-shrink:0}
+.rp-snd:hover{background:#3a7ae8}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;z-index:500;backdrop-filter:blur(6px)}
+.modal{background:var(--s1);border:1px solid var(--bs);border-radius:14px;padding:22px;width:100%;max-width:420px;animation:su .2s cubic-bezier(.16,1,.3,1)}
+@keyframes su{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.m-t{font-family:var(--FD);font-size:16px;font-weight:700;margin-bottom:17px}
+.mf{margin-bottom:12px}
+.mf label{display:block;font-size:10px;color:var(--t3);font-family:var(--FM);letter-spacing:.06em;text-transform:uppercase;margin-bottom:5px}
+.mf input,.mf select{width:100%;background:var(--s2);border:1px solid var(--bs);border-radius:var(--rs);padding:9px 12px;color:var(--t);font-size:13px;color-scheme:dark;outline:none;transition:border-color .2s}
+.mf input:focus,.mf select:focus{border-color:var(--a)}
+.mrow{display:flex;gap:9px}.mrow .mf{flex:1}
+.tg{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.to{padding:7px 8px;border-radius:var(--rs);border:1px solid var(--b);cursor:pointer;text-align:center;font-size:11px;font-weight:500;transition:all .15s;color:var(--t2)}
+.to:hover{border-color:var(--bs)}.to.sl{border-color:currentColor}
+.to.gym{color:var(--a)}.to.gym.sl{background:var(--ag)}
+.to.prayer{color:var(--gold)}.to.prayer.sl{background:var(--goldg)}
+.to.sleep{color:var(--pu)}.to.sleep.sl{background:rgba(157,123,247,.1)}
+.to.work{color:var(--g)}.to.work.sl{background:var(--gg)}
+.to.meal{color:var(--re)}.to.meal.sl{background:rgba(232,97,106,.1)}
+.to.custom{color:var(--t2)}.to.custom.sl{background:var(--s2)}
+.rrow{display:flex;gap:5px;flex-wrap:wrap}
+.ro{padding:4px 11px;border-radius:100px;font-size:11px;background:var(--s2);border:1px solid var(--b);color:var(--t3);cursor:pointer;transition:all .15s}
+.ro:hover{color:var(--t2)}.ro.on{background:var(--ag);border-color:var(--ab);color:var(--a)}
+.m-acts{display:flex;gap:8px;margin-top:17px}
+.m-cn{flex:1;padding:9px;border-radius:var(--rs);background:var(--s2);border:1px solid var(--b);color:var(--t2);font-size:13px;transition:all .15s}
+.m-cn:hover{color:var(--t)}
+.m-sv{flex:2;padding:9px;border-radius:var(--rs);background:var(--a);color:#fff;font-size:13px;font-weight:600;font-family:var(--FD);letter-spacing:.03em;transition:background .15s}
+.m-sv:hover{background:#3a7ae8}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--s3);border:1px solid var(--bs);color:var(--t);padding:10px 20px;border-radius:var(--rs);font-size:13px;z-index:999;white-space:nowrap;animation:pop .3s cubic-bezier(.16,1,.3,1);pointer-events:none}
+@keyframes flashCol{0%{opacity:.7}100%{opacity:1}}
+.ev-new{animation:flashCol .8s ease}
+</style>
+</head>
+<body>
+
+<!-- ══ ONBOARDING ══ -->
+<div id="ob">
+  <div class="ob-wrap">
+    <div class="ob-top">
+      <div class="logo">N<em>OV</em>A</div>
+      <div style="font-family:var(--FM);font-size:10px;color:var(--t3)">Personal Intelligence</div>
+    </div>
+    <div class="ob-feed" id="ob-feed"></div>
+    <div class="ob-foot">
+      <div class="ob-row">
+        <input class="ob-in" id="ob-in" placeholder="Type your answer…" autocomplete="off"/>
+        <button class="ob-snd" id="ob-snd">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ APP ══ -->
+<div id="app" class="off">
+  <div class="topbar">
+    <div class="app-logo">N<em>OV</em>A</div>
+    <div class="tnav">
+      <button class="tnb on" onclick="sw('calendar')">Calendar</button>
+      <button class="tnb" onclick="sw('workout')">Workout</button>
+      <button class="tnb" onclick="sw('goals')">Goals</button>
+    </div>
+    <div class="tright">
+      <div class="tclock" id="clk">--:--:--</div>
+      <div class="av" id="av">?</div>
+    </div>
+  </div>
+  <div class="sb">
+    <div class="sb-lbl">Views</div>
+    <button class="sb-b on" onclick="sw('calendar')">
+      <svg class="sb-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Calendar
+    </button>
+    <button class="sb-b" onclick="sw('workout')">
+      <svg class="sb-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4v16M18 4v16M6 12h12M2 8h4M18 8h4M2 16h4M18 16h4"/></svg>
+      Workout
+    </button>
+    <button class="sb-b" onclick="sw('goals')">
+      <svg class="sb-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+      Goals
+    </button>
+    <div class="sb-lbl">Actions</div>
+    <button class="sb-b" onclick="openM()">
+      <svg class="sb-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      Add Event
+      <span class="sb-tag">+</span>
+    </button>
+    <button class="sb-b" onclick="quickAsk('What could I optimise in my schedule?')">
+      <svg class="sb-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-.18-5.66"/></svg>
+      Ask NOVA
+    </button>
+    <div class="sb-foot">
+      <div class="uc">
+        <div class="uc-n" id="uc-n">—</div>
+        <div class="uc-s" id="uc-s">Your profile</div>
+      </div>
+    </div>
+  </div>
+  <div class="main">
+    <div class="view on" id="view-calendar">
+      <div class="vh">
+        <div><div class="vh-t">Schedule</div><div class="vh-s" id="cal-s">Your week</div></div>
+        <button class="btn-g" onclick="openM()">+ Add Event</button>
+      </div>
+      <div class="pb off" id="pb">
+        <div class="pc" id="pc-fajr"><div class="pc-n">Fajr</div><div class="pc-t" id="pt-fajr">—</div></div>
+        <div class="pc" id="pc-sunrise"><div class="pc-n">Sunrise</div><div class="pc-t" id="pt-sunrise">—</div></div>
+        <div class="pc" id="pc-dhuhr"><div class="pc-n">Dhuhr</div><div class="pc-t" id="pt-dhuhr">—</div></div>
+        <div class="pc" id="pc-asr"><div class="pc-n">Asr</div><div class="pc-t" id="pt-asr">—</div></div>
+        <div class="pc" id="pc-maghrib"><div class="pc-n">Maghrib</div><div class="pc-t" id="pt-maghrib">—</div></div>
+        <div class="pc" id="pc-isha"><div class="pc-n">Isha</div><div class="pc-t" id="pt-isha">—</div></div>
+      </div>
+      <div class="cal-nav">
+        <button class="cn-btn" onclick="prevWk()"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <div class="cal-mo" id="cal-mo">—</div>
+        <button class="cn-btn" onclick="nextWk()"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></button>
+        <button class="cal-td" onclick="goTd()">Today</button>
+      </div>
+      <div class="wk-cal">
+        <div class="wk-head" id="wk-head"></div>
+        <div class="wk-body" id="wk-body"><div class="wk-grid" id="wk-grid"></div></div>
+      </div>
+    </div>
+    <div class="view" id="view-workout">
+      <div class="vh">
+        <div><div class="vh-t">Workout Program</div><div class="vh-s" id="wo-s">Your training plan</div></div>
+        <button class="btn-p" onclick="quickAsk('I want to update my workout plan')">Edit with NOVA</button>
+      </div>
+      <div class="wo-scroll" id="wo-list"></div>
+    </div>
+    <div class="view" id="view-goals">
+      <div class="vh"><div><div class="vh-t">Goals & Progress</div></div></div>
+      <div class="goals-scroll">
+        <div class="sg" id="sg"></div>
+        <div class="gs-wrap"><div class="gs-l">Weekly Goals</div><div id="gl"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="rp">
+    <div class="rp-h">
+      <div class="rp-dot"></div>
+      <div><div class="rp-nm">NOVA</div><div class="rp-sub">Personal Intelligence</div></div>
+    </div>
+    <div class="rp-tabs">
+      <button class="rt on" onclick="setMod('general',this)">General</button>
+      <button class="rt" onclick="setMod('fitness',this)">Fitness</button>
+      <button class="rt" onclick="setMod('islam',this)">Islam</button>
+      <button class="rt" onclick="setMod('finance',this)">Finance</button>
+      <button class="rt" onclick="setMod('schedule',this)">Schedule</button>
+    </div>
+    <div class="rp-msgs" id="rp-msgs"></div>
+    <div class="rp-foot">
+      <div class="chips" id="chips"></div>
+      <div class="rp-row">
+        <textarea class="rp-in" id="rp-in" rows="1" placeholder="Ask NOVA anything…" onkeydown="rpKey(event)" oninput="rsz(this)"></textarea>
+        <button class="rp-snd" onclick="sendRP()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="overlay off" id="modal" onclick="if(event.target===this)closeM()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="m-t">Add Event</div>
+    <div class="mf"><label>Title</label><input type="text" id="ev-ti" placeholder="e.g. Morning run"/></div>
+    <div class="mf"><label>Type</label>
+      <div class="tg">
+        <div class="to gym sl" onclick="selT('gym',this)">💪 Gym</div>
+        <div class="to prayer" onclick="selT('prayer',this)">🕌 Prayer</div>
+        <div class="to sleep" onclick="selT('sleep',this)">🌙 Sleep</div>
+        <div class="to work" onclick="selT('work',this)">💼 Work</div>
+        <div class="to meal" onclick="selT('meal',this)">🍽 Meal</div>
+        <div class="to custom" onclick="selT('custom',this)">📌 Other</div>
+      </div>
+    </div>
+    <div class="mrow">
+      <div class="mf"><label>Day</label>
+        <select id="ev-dy"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select>
+      </div>
+      <div class="mf"><label>Duration (min)</label><input type="number" id="ev-du" value="60" min="10" step="5"/></div>
+    </div>
+    <div class="mrow">
+      <div class="mf"><label>Start</label><input type="time" id="ev-st" value="08:00"/></div>
+      <div class="mf"><label>End</label><input type="time" id="ev-en" value="09:00"/></div>
+    </div>
+    <div class="mf"><label>Repeat</label>
+      <div class="rrow">
+        <div class="ro on" onclick="selR('once',this)">Once</div>
+        <div class="ro" onclick="selR('daily',this)">Daily</div>
+        <div class="ro" onclick="selR('weekly',this)">Weekly</div>
+        <div class="ro" onclick="selR('weekdays',this)">Weekdays</div>
+      </div>
+    </div>
+    <div class="m-acts">
+      <button class="m-cn" onclick="closeM()">Cancel</button>
+      <button class="m-sv" onclick="saveEv()">Add to Calendar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══ STATE ══
+const S={user:{},events:[],workout:[],goals:[],wkStart:wkStart(new Date()),mod:'general',hist:[],evType:'gym',recur:'once',prayerTimes:null,evId:0};
+const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const DAYS3=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DOW=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+// ══ DATE UTILS ══
+function wkStart(d){const dt=new Date(d);const day=dt.getDay();dt.setDate(dt.getDate()+(day===0?-6:1-day));dt.setHours(0,0,0,0);return dt;}
+function addDays(d,n){const dt=new Date(d);dt.setDate(dt.getDate()+n);return dt;}
+function toMins(t){const[h,m]=(t||'00:00').split(':').map(Number);return h*60+m;}
+function addM(t,m){const tot=toMins(t)+m;const h=Math.floor(((tot%1440)+1440)%1440/60),mn=((tot%1440)+1440)%1440%60;return`${String(h).padStart(2,'0')}:${String(mn).padStart(2,'0')}`;}
+function isoDate(d){return d.toISOString().split('T')[0];}
+function todayMid(){const t=new Date();t.setHours(0,0,0,0);return t;}
+function dateCtx(){
+  const d=new Date();
+  const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  let ctx=`Today is ${days[d.getDay()]} ${isoDate(d)}. `;
+  for(let i=1;i<=7;i++){const nd=addDays(d,i);ctx+=`In ${i} day(s): ${days[nd.getDay()]} ${isoDate(nd)}. `;}
+  return ctx;
+}
+
+// ══ ONBOARDING ══
+const SYS_OB=`You are NOVA, a personal AI assistant helping a new user set up their personalised schedule.
+Have a natural conversation to learn:
+1. Their name
+2. Are they Muslim? (affects prayer times and sleep recommendations)
+3. What does their typical day look like — ask openly. They could be a student, freelancer, unemployed, self-employed, stay-at-home, anything. Don't assume.
+4. When they wake up and go to sleep (if not already clear)
+5. Do they exercise or go to the gym? If yes: when and how many days a week
+6. What are their main goals right now?
+
+Be warm but direct. Ask 1-2 things at a time. Don't list questions as bullets.
+
+Once you have enough to build a realistic schedule, end your message with a <SETUP_COMPLETE> block.
+
+<SETUP_COMPLETE>
+{
+  "name": "...",
+  "isMuslim": true/false,
+  "wake": "HH:MM",
+  "sleep": "HH:MM",
+  "events": [
+    { "title": "...", "type": "gym|work|prayer|sleep|meal|custom|free", "day": "Monday|...|weekdays|daily", "start": "HH:MM", "end": "HH:MM", "recur": "weekly|daily|weekdays" }
+  ],
+  "workout": [
+    { "day": "Mon", "name": "...", "exercises": ["..."], "color": "#4c8bf5", "rest": false }
+  ],
+  "goals": ["...", "..."]
+}
+</SETUP_COMPLETE>
+
+Rules: Only add events they mentioned. If Muslim add all 5 prayers daily (Fajr 03:47, Dhuhr 13:04, Asr 17:37, Maghrib 21:15, Isha 22:50, 20min each). Only add workout array if they train. Goals: 3-5 based on conversation. Don't invent things.`;
+
+let obHist=[],obDone=false;
+
+async function startOnboarding(){
+  addTyping('ob-feed','obtyp');
+  try{
+    const r=await callAPI(SYS_OB,[{role:'user',content:'hi'}],300);
+    removeTyping('obtyp');
+    obHist=[{role:'user',content:'hi'},{role:'assistant',content:r}];
+    addBbl(r,'them');
+  }catch(e){removeTyping('obtyp');addBbl('Hey — what\'s your name?','them');}
+}
+
+async function obSend(){
+  const inp=document.getElementById('ob-in');
+  const v=inp.value.trim();if(!v||obDone)return;
+  inp.value='';
+  addBbl(v,'me');
+  obHist.push({role:'user',content:v});
+  addTyping('ob-feed','obtyp');
+  try{
+    const r=await callAPI(SYS_OB,obHist,1200);
+    removeTyping('obtyp');
+    obHist.push({role:'assistant',content:r});
+    if(r.includes('<SETUP_COMPLETE>')){
+      const vis=r.replace(/<SETUP_COMPLETE>[\s\S]*?<\/SETUP_COMPLETE>/,'').trim();
+      if(vis)addBbl(vis,'them');
+      const m=r.match(/<SETUP_COMPLETE>([\s\S]*?)<\/SETUP_COMPLETE>/);
+      if(m){try{const p=JSON.parse(m[1].trim());obDone=true;addBbl(`Perfect — building your schedule now, ${p.name}…`,'them');setTimeout(()=>launch(p),900);}
+      catch(e){addBbl(r.replace(/<SETUP_COMPLETE>[\s\S]*?<\/SETUP_COMPLETE>/,'').trim(),'them');}}
+    }else{addBbl(r,'them');}
+  }catch(e){removeTyping('obtyp');addBbl('Something went wrong — please try again.','them');}
+}
+
+function addBbl(text,who){
+  const f=document.getElementById('ob-feed');
+  const d=document.createElement('div');
+  d.className=`bbl ${who==='them'?'them':'me'}`;
+  d.innerHTML=`<div class="bbl-lbl">${who==='them'?'NOVA':'You'}</div><div class="bbl-body">${fmt(text)}</div>`;
+  f.appendChild(d);f.scrollTop=f.scrollHeight;
+}
+function addTyping(feedId,id){
+  const f=document.getElementById(feedId);
+  const d=document.createElement('div');d.id=id;d.className='bbl them';
+  d.innerHTML=`<div class="bbl-lbl">NOVA</div><div class="bbl-body"><div class="dots"><span></span><span></span><span></span></div></div>`;
+  f.appendChild(d);f.scrollTop=f.scrollHeight;
+}
+function removeTyping(id){document.getElementById(id)?.remove();}
+document.getElementById('ob-snd').onclick=obSend;
+document.getElementById('ob-in').onkeypress=e=>{if(e.key==='Enter')obSend();};
+startOnboarding();
+
+// ══ LAUNCH ══
+function launch(p){
+  S.user={name:p.name,isMuslim:p.isMuslim,wake:p.wake,sleep:p.sleep};
+  S.goals=(p.goals||[]).map(g=>({text:g,done:false}));
+  S.workout=p.workout||[];
+  let id=0;
+  (p.events||[]).forEach(ev=>{
+    const expand=ev.day==='daily'?DAYS:ev.day==='weekdays'?DAYS.slice(0,5):[ev.day];
+    expand.forEach(d=>{S.events.push({id:++id,title:ev.title,type:ev.type||'custom',day:d,start:ev.start,end:ev.end,recur:'weekly'});});
+  });
+  S.evId=id;
+  if(p.isMuslim)S.prayerTimes={fajr:'03:47',sunrise:'05:03',dhuhr:'13:04',asr:'17:37',maghrib:'21:15',isha:'22:50'};
+  const ob=document.getElementById('ob');
+  ob.style.transition='opacity .4s';ob.style.opacity='0';
+  setTimeout(()=>{ob.classList.add('off');document.getElementById('app').classList.remove('off');initApp();},400);
+}
+
+// ══ APP ══
+function initApp(){
+  document.getElementById('av').textContent=(S.user.name||'?')[0].toUpperCase();
+  document.getElementById('uc-n').textContent=S.user.name||'User';
+  document.getElementById('uc-s').textContent=S.user.isMuslim?'Muslim · London':'London';
+  tick();setInterval(tick,1000);
+  renderCal();renderWorkout();renderGoals();
+  if(S.prayerTimes){
+    document.getElementById('pb').classList.remove('off');
+    const pt=S.prayerTimes;
+    ['fajr','sunrise','dhuhr','asr','maghrib','isha'].forEach(k=>{document.getElementById('pt-'+k).textContent=pt[k]||'—';});
+    hlPrayer();
+  }
+  aiMsg(`Welcome, ${S.user.name}. Your schedule is live.\n\nTell me anything — "I have a dentist at 3pm Thursday", "add a gym session Tuesday morning" — and I'll update your calendar instantly.`);
+  renderChips();
+}
+function hlPrayer(){
+  if(!S.prayerTimes)return;
+  const now=new Date(),cur=now.getHours()*60+now.getMinutes();
+  const ps=['fajr','dhuhr','asr','maghrib','isha'];let next='fajr';
+  for(const p of ps){if(toMins(S.prayerTimes[p])>cur){next=p;break;}}
+  ps.forEach(p=>document.getElementById('pc-'+p)?.classList.remove('nx'));
+  document.getElementById('pc-'+next)?.classList.add('nx');
+}
+function tick(){
+  const n=new Date();
+  document.getElementById('clk').textContent=n.toLocaleTimeString('en-GB');
+  document.getElementById('cal-s').textContent=n.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+}
+
+// ══ CALENDAR ══
+function renderCal(){
+  const ws=S.wkStart,end=addDays(ws,6);
+  document.getElementById('cal-mo').textContent=ws.getMonth()===end.getMonth()?`${MONTHS[ws.getMonth()]} ${ws.getFullYear()}`:`${MONTHS[ws.getMonth()]} – ${MONTHS[end.getMonth()]} ${ws.getFullYear()}`;
+  const hd=document.getElementById('wk-head');
+  hd.innerHTML='<div style="width:46px"></div>';
+  const td=todayMid();
+  DAYS3.forEach((dn,i)=>{
+    const d=addDays(ws,i),isTd=d.getTime()===td.getTime();
+    const el=document.createElement('div');el.className='wdh'+(isTd?' td':'');
+    el.innerHTML=`<div class="wdh-n">${dn}</div><div class="wdh-d">${d.getDate()}</div>`;
+    hd.appendChild(el);
+  });
+  const grid=document.getElementById('wk-grid');grid.innerHTML='';
+  const gut=document.createElement('div');gut.className='tc';gut.style.width='46px';
+  for(let h=0;h<24;h++){const l=document.createElement('div');l.className='tl';l.textContent=h===0?'':String(h).padStart(2,'0')+':00';gut.appendChild(l);}
+  grid.appendChild(gut);
+  DAYS.forEach((day,ci)=>{
+    const col=document.createElement('div');col.className='dc';
+    for(let h=0;h<24;h++){const s=document.createElement('div');s.className='hs';col.appendChild(s);}
+    const colDate=addDays(ws,ci),colIso=isoDate(colDate);
+    S.events.filter(ev=>{
+      if(ev.date)return ev.date===colIso;
+      if(ev.recur==='daily')return true;
+      if(ev.recur==='weekdays')return ci<5;
+      return ev.day===day;
+    }).forEach(ev=>{
+      const sm=toMins(ev.start),em=toMins(ev.end),dur=Math.max(em-sm,15);
+      const el=document.createElement('div');
+      el.className=`ev t-${ev.type}${ev._new?' ev-new':''}`;
+      el.style.top=`${(sm/60)*50}px`;
+      el.style.height=`${Math.max((dur/60)*50,22)}px`;
+      el.innerHTML=`<div class="ev-t">${ev.title}</div>${dur>20?`<div class="ev-s">${ev.start}–${ev.end}</div>`:''}`;
+      if(ev._new)ev._new=false;
+      col.appendChild(el);
+    });
+    if(colDate.getTime()===td.getTime()){
+      const now=new Date(),nm=now.getHours()*60+now.getMinutes();
+      const ln=document.createElement('div');ln.className='now-ln';ln.style.top=`${(nm/60)*50}px`;
+      col.appendChild(ln);
+    }
+    grid.appendChild(col);
+  });
+  document.getElementById('wk-body').scrollTop=6*50;
+}
+function prevWk(){S.wkStart=addDays(S.wkStart,-7);renderCal();}
+function nextWk(){S.wkStart=addDays(S.wkStart,7);renderCal();}
+function goTd(){S.wkStart=wkStart(new Date());renderCal();}
+
+// ══ WORKOUT ══
+function renderWorkout(){
+  const list=document.getElementById('wo-list');
+  if(!S.workout.length){list.innerHTML=`<div style="padding:40px 0;text-align:center;color:var(--t3);font-size:13px">No workout plan yet.<br>Tell NOVA about your training and it will build one.</div>`;return;}
+  list.innerHTML=S.workout.map(d=>`<div class="wo-card"><div class="wo-day">${d.day}</div><div class="wo-dot" style="background:${d.color||'#4a5568'}"></div><div style="flex:1"><div class="wo-nm" style="${d.rest?'color:var(--t3)':''}">${d.name}</div><div class="wo-exs">${(d.exercises||[]).map(e=>`<span class="ex${d.rest?' r':''}">${e}</span>`).join('')}</div></div><button class="wo-ed" onclick="quickAsk('Update my ${d.day} workout')">Edit</button></div>`).join('');
+}
+
+// ══ GOALS ══
+function renderGoals(){
+  const done=S.goals.filter(g=>g.done).length;
+  document.getElementById('sg').innerHTML=`<div class="sc"><div class="sc-l">Goals Active</div><div class="sc-v" style="color:var(--a)">${S.goals.length}</div><div class="sc-s">${done} done this week</div><div class="prog"><div class="pf" style="background:var(--a);width:${S.goals.length?done/S.goals.length*100:0}%"></div></div></div><div class="sc"><div class="sc-l">Sleep Window</div><div class="sc-v" style="color:var(--pu);font-size:17px">${S.user.wake||'—'} – ${S.user.sleep||'—'}</div><div class="sc-s">Daily target</div></div><div class="sc"><div class="sc-l">Events Scheduled</div><div class="sc-v" style="color:var(--g)">${S.events.length}</div><div class="sc-s">This week</div></div>`;
+  document.getElementById('gl').innerHTML=S.goals.map((g,i)=>`<div class="gr"><div class="gc${g.done?' dn':''}" onclick="togG(${i})">${g.done?`<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>`:''}</div><div class="gt${g.done?' dn':''}">${g.text}</div></div>`).join('');
+}
+function togG(i){S.goals[i].done=!S.goals[i].done;renderGoals();}
+
+// ══ VIEWS ══
+function sw(n){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+  document.querySelectorAll('.tnb').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('.sb-b').forEach(b=>b.classList.remove('on'));
+  document.getElementById('view-'+n)?.classList.add('on');
+  const idx={calendar:0,workout:1,goals:2};
+  document.querySelectorAll('.tnb')[idx[n]]?.classList.add('on');
+  document.querySelectorAll('.sb-b')[idx[n]]?.classList.add('on');
+}
+
+// ══ MODAL ══
+function openM(){document.getElementById('modal').classList.remove('off');}
+function closeM(){document.getElementById('modal').classList.add('off');}
+function selT(t,el){document.querySelectorAll('.to').forEach(e=>e.classList.remove('sl'));el.classList.add('sl');S.evType=t;}
+function selR(r,el){document.querySelectorAll('.ro').forEach(e=>e.classList.remove('on'));el.classList.add('on');S.recur=r;}
+document.getElementById('ev-st').addEventListener('input',function(){document.getElementById('ev-en').value=addM(this.value,parseInt(document.getElementById('ev-du').value)||60);});
+document.getElementById('ev-du').addEventListener('input',function(){document.getElementById('ev-en').value=addM(document.getElementById('ev-st').value,parseInt(this.value)||60);});
+function saveEv(){
+  const title=document.getElementById('ev-ti').value.trim()||'Event';
+  const day=document.getElementById('ev-dy').value;
+  const start=document.getElementById('ev-st').value;
+  const end=document.getElementById('ev-en').value;
+  pushEvent({title,type:S.evType,day,start,end,recur:S.recur});
+  closeM();
+  aiMsg(`Added **${title}** on ${day} at ${start}.`);
+}
+function pushEvent(ev){
+  if((ev.recur==='once'||!ev.recur)&&ev.day&&!ev.date){
+    const today=new Date();
+    for(let i=0;i<7;i++){const d=addDays(today,i);if(DOW[d.getDay()]===ev.day){ev.date=isoDate(d);break;}}
+    if(!ev.date)ev.recur='weekly';
+  }
+  ev.id=++S.evId;ev._new=true;
+  S.events.push(ev);
+  renderCal();
+}
+
+// ══ AI PANEL ══
+const MODS={
+  general:`You are NOVA, a sharp personal AI assistant. Help with anything.
+
+CRITICAL: When the user mentions anything time-based (meeting, appointment, gym session, event, reminder, task with a time), you MUST emit a NOVA_ACTION to add it to their calendar. Even if they say it casually like "I have a call at 3" or "gym tomorrow morning" — always add it.
+
+Emit actions like this (at end of message, one per event):
+<NOVA_ACTION>{"type":"add_event","event":{"title":"...","type":"gym|work|prayer|sleep|meal|custom","day":"Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday","start":"HH:MM","end":"HH:MM","recur":"once|weekly"}}</NOVA_ACTION>
+
+- "once" = a specific upcoming occurrence
+- "weekly" = repeating every week
+- For "tomorrow", "next Friday" etc — use the correct day name from the date context
+- Default duration 60min unless stated
+- Be direct and concise. Don't narrate the JSON.`,
+  fitness:`You are NOVA's Fitness module. Expert coach. Give direct, science-backed training and nutrition advice. When asked to add sessions use NOVA_ACTION.
+<NOVA_ACTION>{"type":"add_event","event":{...}}</NOVA_ACTION>`,
+  islam:`You are NOVA's Islamic Knowledge module. Deeply knowledgeable about Quran, Hadith, Fiqh, Islamic history and daily practice. Answer with accuracy and cite sources where relevant. Be respectful and balanced.`,
+  finance:`You are NOVA's Finance module, UK-focused. Sharp actionable advice on budgeting, ISAs, index funds, savings, debt, and building wealth. Be direct and give real numbers.`,
+  schedule:`You are NOVA's Schedule Optimizer. Help refine daily/weekly timetable. Emit NOVA_ACTION for any events to add or change.
+<NOVA_ACTION>{"type":"add_event","event":{...}}</NOVA_ACTION>`
+};
+
+function sysPr(){
+  const u=S.user;
+  return MODS[S.mod]+`\n\nUser: ${u.name}. ${u.isMuslim?'Muslim. ':''}London. Wake: ${u.wake}, Sleep: ${u.sleep}. Goals: ${S.goals.map(g=>g.text).join(', ')}.\n\nDate context: ${dateCtx()}`;
+}
+function setMod(m,btn){
+  S.mod=m;S.hist=[];
+  document.querySelectorAll('.rt').forEach(t=>t.classList.remove('on'));btn.classList.add('on');
+  document.getElementById('rp-msgs').innerHTML='';
+  const g={general:'General mode. Tell me anything to update your schedule.',fitness:'Fitness module ready.',islam:'Bismillah. Islamic Knowledge ready.',finance:'Finance module ready.',schedule:'Schedule optimizer ready.'};
+  aiMsg(g[m]);
+}
+function aiMsg(text){
+  const msgs=document.getElementById('rp-msgs');
+  const d=document.createElement('div');d.className='mr ai';
+  d.innerHTML=`<div class="mr-l">NOVA</div><div class="mr-b">${fmt(text)}</div>`;
+  msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;
+}
+function usrMsg(text){
+  const msgs=document.getElementById('rp-msgs');
+  const d=document.createElement('div');d.className='mr usr';
+  d.innerHTML=`<div class="mr-l">You</div><div class="mr-b">${text}</div>`;
+  msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;
+}
+function showDots(){addTyping('rp-msgs','aidots');}
+function remDots(){removeTyping('aidots');}
+
+async function sendRP(){
+  const inp=document.getElementById('rp-in');
+  const text=inp.value.trim();if(!text)return;
+  inp.value='';inp.style.height='auto';
+  usrMsg(text);S.hist.push({role:'user',content:text});showDots();
+  try{
+    const raw=await callAPI(sysPr(),S.hist,1000);
+    remDots();
+    const actionRx=/<NOVA_ACTION>([\s\S]*?)<\/NOVA_ACTION>/g;
+    let match,actioned=false;
+    while((match=actionRx.exec(raw))!==null){
+      try{const act=JSON.parse(match[1].trim());applyAction(act);actioned=true;}catch(e){}
+    }
+    const reply=raw.replace(/<NOVA_ACTION>[\s\S]*?<\/NOVA_ACTION>/g,'').trim();
+    S.hist.push({role:'assistant',content:raw});
+    aiMsg(reply);
+    if(actioned){sw('calendar');}
+  }catch(e){remDots();aiMsg('Something went wrong — please try again.');}
+}
+function applyAction(act){
+  if(act.type==='add_event'&&act.event){
+    const ev=act.event;
+    pushEvent({title:ev.title||'Event',type:ev.type||'custom',day:ev.day||'Monday',start:ev.start||'09:00',end:ev.end||addM(ev.start||'09:00',60),recur:ev.recur||'once'});
+    toast(`✓ "${ev.title}" added to calendar`);
+  }
+}
+function quickAsk(q){document.getElementById('rp-in').value=q;sendRP();}
+function rpKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendRP();}}
+function rsz(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,110)+'px';}
+function renderChips(){
+  const arr=S.user.isMuslim?['Islamic reminder','Finance tips','Add gym session','Sleep advice','Nutrition advice']:['Finance tips','Add gym session','Sleep advice','Productivity tips','Nutrition advice'];
+  document.getElementById('chips').innerHTML=arr.map(c=>`<button class="chip" onclick="quickAsk('${c}')">${c}</button>`).join('');
+}
+
+// ══ UTILS ══
+function fmt(t){return t.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');}
+function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),3000);}
+async function callAPI(sys,msgs,maxTok){
+  const r=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:maxTok,system:sys,messages:msgs})
+  });
+  const data=await r.json();
+  if(data.error)throw new Error(data.error.message);
+  return data.content?.find(b=>b.type==='text')?.text||'';
+}
+</script>
+</body>
+</html>
